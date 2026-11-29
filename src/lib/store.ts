@@ -27,6 +27,15 @@ interface AppState {
   activeSessionId: string | null;
   setActiveSessionId: (id: string | null) => void;
   createSession: (title: string, description?: string) => string;
+  createSessionFromDigest: (
+    digestId: string,
+    matrixData: {
+      title: string;
+      description?: string;
+      criteria: Criterion[];
+      options: DecisionOption[];
+    },
+  ) => string;
   updateSessionTitle: (id: string, title: string, description?: string) => void;
   removeSession: (id: string) => void;
 
@@ -166,9 +175,29 @@ export const useAppStore = create<AppState>()(
           digests: state.digests.filter((d) => d.id !== id),
           activeDigestId:
             state.activeDigestId === id ? null : state.activeDigestId,
+          sessions: state.sessions.map((s) =>
+            s.sourceDigestId === id
+              ? {
+                  ...s,
+                  sourceDigestId: undefined,
+                  sourceTitle: undefined,
+                  sourceUrl: undefined,
+                }
+              : s,
+          ),
         })),
       setActiveDigestId: (id) => set({ activeDigestId: id }),
-      clearDigests: () => set({ digests: [], activeDigestId: null }),
+      clearDigests: () =>
+        set((state) => ({
+          digests: [],
+          activeDigestId: null,
+          sessions: state.sessions.map((s) => ({
+            ...s,
+            sourceDigestId: undefined,
+            sourceTitle: undefined,
+            sourceUrl: undefined,
+          })),
+        })),
 
       sessions: [initialSession],
       activeSessionId: "session-default",
@@ -189,6 +218,40 @@ export const useAppStore = create<AppState>()(
           sessions: [newSession, ...state.sessions],
           activeSessionId: id,
         }));
+        return id;
+      },
+
+      createSessionFromDigest: (digestId, matrixData) => {
+        const id = `session-${Date.now()}`;
+        const digest = get().digests.find((d) => d.id === digestId);
+        const newSession: DecisionSession = {
+          id,
+          title:
+            matrixData.title ||
+            (digest ? `Decision: ${digest.title}` : "Extracted Decision Matrix"),
+          description:
+            matrixData.description ||
+            (digest
+              ? `Derived from briefing: ${digest.title}`
+              : undefined),
+          criteria: matrixData.criteria,
+          options: matrixData.options,
+          sourceDigestId: digestId,
+          sourceTitle: digest?.title,
+          sourceUrl: digest?.sourceUrl,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        set((state) => ({
+          sessions: [newSession, ...state.sessions],
+          activeSessionId: id,
+          digests: state.digests.map((d) =>
+            d.id === digestId ? { ...d, linkedSessionId: id } : d,
+          ),
+          activeTab: "decision",
+        }));
+
         return id;
       },
 
@@ -215,6 +278,11 @@ export const useAppStore = create<AppState>()(
               state.activeSessionId === id
                 ? (remaining[0]?.id ?? null)
                 : state.activeSessionId,
+            digests: state.digests.map((d) =>
+              d.linkedSessionId === id
+                ? { ...d, linkedSessionId: undefined }
+                : d,
+            ),
           };
         }),
 

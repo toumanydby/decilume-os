@@ -71,7 +71,7 @@ export function WinnerBanner({ session }: WinnerBannerProps) {
               {winner.option.name}
             </div>
             <div className="font-mono text-sm font-semibold text-foreground">
-              {winner.percentageScore}% fit score
+              {winner.percentageScore.toFixed(2)}% fit score
             </div>
           </div>
           {runnerUp && (
@@ -79,7 +79,10 @@ export function WinnerBanner({ session }: WinnerBannerProps) {
               {analysis.isCloseCall ? "Only" : "Leads"} {runnerUp.option.name}{" "}
               by{" "}
               <span className="font-mono text-foreground">
-                {analysis.gapPercentagePoints} percentage points
+                {analysis.gapPercentagePoints !== null
+                  ? analysis.gapPercentagePoints.toFixed(2)
+                  : "0.00"}{" "}
+                percentage points
               </span>
               .
               {analysis.isCloseCall
@@ -100,7 +103,7 @@ export function WinnerBanner({ session }: WinnerBannerProps) {
             <div className="rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
               Sensitivity: the lead could reverse with roughly a{" "}
               <span className="font-mono text-foreground">
-                {analysis.sensitivity[0].weightChange}
+                {analysis.sensitivity[0].weightChange.toFixed(2)}
               </span>
               -point {analysis.sensitivity[0].direction} in the weight of{" "}
               <span className="text-foreground">
@@ -142,7 +145,7 @@ export function WinnerBanner({ session }: WinnerBannerProps) {
               </span>
               <span className="shrink-0 font-mono font-semibold text-foreground">
                 {item.isEligible
-                  ? `${item.percentageScore}%`
+                  ? `${item.percentageScore.toFixed(2)}%`
                   : `${item.completedCriteria}/${session.criteria.length} scored`}
               </span>
             </div>

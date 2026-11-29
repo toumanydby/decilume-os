@@ -3,7 +3,9 @@
 import { DigestItem } from "@/types/digest";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { MarkdownViewer } from "./MarkdownViewer";
+import { ExtractDecisionModal } from "./ExtractDecisionModal";
 import { getDigestInsights } from "@/lib/digest-content";
 import {
   ExternalLink,
@@ -20,6 +22,7 @@ import {
   ListChecks,
   MoreHorizontal,
   Quote,
+  Compass,
 } from "lucide-react";
 import { useState } from "react";
 import { useAppStore } from "@/lib/store";
@@ -31,7 +34,16 @@ interface DigestCardProps {
 export function DigestCard({ digest }: DigestCardProps) {
   const [copied, setCopied] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const removeDigest = useAppStore((s) => s.removeDigest);
+  const sessions = useAppStore((s) => s.sessions);
+  const setActiveSessionId = useAppStore((s) => s.setActiveSessionId);
+  const setActiveTab = useAppStore((s) => s.setActiveTab);
+
+  const linkedSession = digest.linkedSessionId
+    ? sessions.find((s) => s.id === digest.linkedSessionId)
+    : null;
+
   const insights = getDigestInsights(digest);
 
   const handleCopy = () => {
@@ -109,6 +121,21 @@ generated_by: "Decilume OS Executive Intelligence Engine"
               <Calendar className="w-3 h-3 text-emerald-400" />
               {formattedDate}
             </span>
+
+            {linkedSession && (
+              <Badge
+                variant="outline"
+                onClick={() => {
+                  setActiveSessionId(linkedSession.id);
+                  setActiveTab("decision");
+                }}
+                className="font-mono text-[10px] flex items-center gap-1 bg-indigo-500/10 text-indigo-300 border-indigo-500/30 cursor-pointer hover:bg-indigo-500/20"
+                title={`Open linked decision matrix: "${linkedSession.title}"`}
+              >
+                <Compass className="w-3 h-3 text-indigo-400" />
+                <span>Decision Matrix Linked</span>
+              </Badge>
+            )}
           </div>
 
           {/* Title */}
@@ -131,7 +158,34 @@ generated_by: "Decilume OS Executive Intelligence Engine"
         </div>
 
         {/* Primary action + compact document menu */}
-        <div className="relative flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
+        <div className="relative flex items-center gap-2 shrink-0 self-start sm:self-auto flex-wrap">
+          {linkedSession ? (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setActiveSessionId(linkedSession.id);
+                setActiveTab("decision");
+              }}
+              className="gap-1.5 text-xs bg-indigo-500/10 border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/20 hover:text-indigo-200"
+              title={`View active decision matrix: "${linkedSession.title}"`}
+            >
+              <Compass className="w-3.5 h-3.5 text-indigo-400" />
+              <span>View Matrix</span>
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setModalOpen(true)}
+              className="gap-1.5 text-xs bg-indigo-500/10 border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/20 hover:text-indigo-200"
+              title="Extract structured Multi-Criteria Decision Analysis matrix"
+            >
+              <Compass className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Extract Matrix</span>
+            </Button>
+          )}
+
           {digest.sourceUrl && (
             <a
               href={digest.sourceUrl}
@@ -155,7 +209,17 @@ generated_by: "Decilume OS Executive Intelligence Engine"
           </button>
 
           {actionsOpen && (
-            <div className="absolute right-0 top-full z-20 mt-2 w-44 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-black/20">
+            <div className="absolute right-0 top-full z-20 mt-2 w-48 rounded-xl border border-border bg-card p-1.5 shadow-xl shadow-black/20">
+              <button
+                onClick={() => {
+                  setModalOpen(true);
+                  setActionsOpen(false);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Compass className="h-3.5 w-3.5 text-indigo-400" />
+                {linkedSession ? "Re-Extract Decision Matrix" : "Extract Decision Matrix"}
+              </button>
               <button
                 onClick={() => {
                   handleDownloadMd();
@@ -230,6 +294,12 @@ generated_by: "Decilume OS Executive Intelligence Engine"
           <MarkdownViewer content={digest.summary} />
         </div>
       </CardContent>
+
+      <ExtractDecisionModal
+        digest={digest}
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+      />
     </Card>
   );
 }

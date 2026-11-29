@@ -9,6 +9,7 @@ export interface DigestItem {
   tags: string[];
   wordCount: number;
   readingTimeMinutes: number;
+  linkedSessionId?: string;
   createdAt: string;
 }
 

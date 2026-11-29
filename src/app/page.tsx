@@ -8,14 +8,16 @@ import { CriteriaEditor } from "@/components/decision/CriteriaEditor";
 import { OptionScoreSlider } from "@/components/decision/OptionScoreSlider";
 import { DecisionRadarChart } from "@/components/decision/DecisionRadarChart";
 import { WinnerBanner } from "@/components/decision/WinnerBanner";
-import { Sparkles, Compass, Plus, Sliders, Trash2 } from "lucide-react";
+import { Sparkles, Compass, Plus, Sliders, Trash2, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
   const {
     activeTab,
+    setActiveTab,
     digests,
     activeDigestId,
+    setActiveDigestId,
     sessions,
     activeSessionId,
     setActiveSessionId,
@@ -139,6 +141,33 @@ export default function DashboardPage() {
               </Button>
             </div>
           </div>
+
+          {/* Linked Source Attribution Banner */}
+          {activeSession.sourceDigestId && (
+            <div className="flex items-center justify-between p-3 px-4 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-xs">
+              <div className="flex items-center gap-2 text-indigo-300">
+                <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
+                <span>
+                  Sourced from Executive Briefing:{" "}
+                  <strong className="text-foreground">
+                    {activeSession.sourceTitle || "Briefing Document"}
+                  </strong>
+                </span>
+              </div>
+              <button
+                onClick={() => {
+                  if (activeSession.sourceDigestId) {
+                    setActiveDigestId(activeSession.sourceDigestId);
+                    setActiveTab("digest");
+                  }
+                }}
+                className="flex items-center gap-1 font-mono text-[11px] text-indigo-400 hover:text-indigo-200 underline decoration-indigo-400/40 hover:decoration-indigo-200 transition-colors shrink-0 ml-3"
+              >
+                <span>View Source Briefing</span>
+                <ExternalLink className="w-3 h-3" />
+              </button>
+            </div>
+          )}
 
           {/* Winner Banner & Recommendation */}
           <WinnerBanner session={activeSession} />
