@@ -30,6 +30,9 @@ export interface DecisionSession {
   description?: string;
   criteria: Criterion[];
   options: DecisionOption[];
+  sourceDigestId?: string;
+  sourceTitle?: string;
+  sourceUrl?: string;
   createdAt: string;
   updatedAt: string;
 }

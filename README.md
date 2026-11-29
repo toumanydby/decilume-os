@@ -56,13 +56,17 @@ Paste a technical URL or raw notes into the **Digest Engine**, watch a high-dens
   - Real-time vector scoring ($0.0\% - 100.0\%$), close-call detection ($\le 2\%$), and decisive dimension attribution.
   - Mathematical sensitivity analysis (exact weight delta required to flip the outcome).
   - Declarative SVG Radar & bar charts powered by Recharts.
+- **Digest $\rightarrow$ Decision Lab Bridge:**
+  - One-click **"Extract Matrix"** modal that prompts Google Gemini to analyze the strategic dilemma from any briefing.
+  - Generates weighted criteria ($1-10$, maximize/minimize), competing candidate strategies, scored evaluations, and grounded evidence citations.
+  - Seamless bidirectional navigation: attribution banner in Decision Lab linking back to the source briefing, and active matrix badges in the Digest Card.
 - **Infrastructure & Storage:**
   - Local-first architecture using Zustand + `localStorage`.
+  - Non-destructive JSON workspace import/export.
   - Multi-stage Docker container (`oven/bun:1-alpine`) with standalone output and healthcheck probe.
   - Pre-configured VS Code `.devcontainer.json`.
 
 ### What Stays in the Backlog
-- **Automated Matrix Extraction:** One-click button in the Digest Card that prompts Gemini to extract candidate options and criteria directly into the Decision Lab.
 - **Multi-Source Comparative Digest:** Ingesting 3+ URLs simultaneously to cross-examine consensus and trade-offs.
 - **Client-Side Semantic Search:** In-browser WebAssembly vector database (Transformers.js + DuckDB Wasm) to query archived briefings offline.
 - **Stateless URL Sharing:** Compressing decision matrices into URL hash fragments (`#matrix=...`) for zero-login colleague reviews.
@@ -184,18 +188,19 @@ The core MVP is **100% complete, containerized, and deployed**. Both core engine
 - [x] Server-side article extraction with SSRF defenses and anti-bot challenge detection.
 - [x] Streaming executive briefings via Google Gemini multi-model fallback cascade.
 - [x] Executive Markdown viewer with KaTeX math and frontmattered `.md` file export.
+- [x] Digest $\rightarrow$ Decision Lab Bridge: automatic extraction of weighted criteria, candidate options, and scores from briefings.
 - [x] Multi-criteria decision matrix with weights ($1\times - 10\times$), max/min directions, and gating thresholds.
 - [x] Interactive SVG Radar trade-off visualization (Recharts).
 - [x] Winner recommendation banner with point spread, close-call warnings, and sensitivity analysis.
-- [x] Local-first persistence in `localStorage` + JSON workspace export/import.
+- [x] Local-first persistence in `localStorage` + non-destructive JSON workspace export/import.
 - [x] Multi-stage Docker container, `.devcontainer.json`, and `AGENTS.md`.
 
 ### What Doesn't (Known Limitations)
 - Client-side single-page applications heavily gated behind complex JavaScript hydration cannot be fully scraped via Cheerio (users must copy-paste into **Raw Text** mode).
-- The Digest Engine and Decision Lab operate as separate tabs; converting a synthesized briefing into a decision matrix currently requires manual input.
+- Multi-source cross-synthesis across multiple articles simultaneously is still on the roadmap.
 
 ### The Natural Next Step
-Build the **Digest $\rightarrow$ Decision Lab Bridge**: add an **"Auto-Generate Decision Matrix"** button to the Digest Card. This will prompt Gemini to parse candidate options and evaluation criteria directly from the synthesized whitepaper and automatically open them in the Decision Lab.
+Implement **Multi-Source Comparative Digesting**: allow ingesting 2-3 related articles simultaneously, synthesizing cross-source consensus and divergent points of view before feeding into the Decision Lab.
 
 ---
 

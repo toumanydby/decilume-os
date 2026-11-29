@@ -29,12 +29,13 @@
 ```text
 src/
 ├── app/
+│   ├── api/decision/extract/    # Gemini structured MCDA matrix extraction
 │   ├── api/scrape/route.ts      # Cheerio HTML parser with SSRF DNS validation
 │   ├── api/summarize/route.ts   # Gemini streaming SSE with resilient cascade
 │   └── page.tsx                 # Command center shell (Digest / Decision / History tabs)
 ├── components/
 │   ├── decision/                # MCDA sliders, Recharts radar polygon, winner banner
-│   ├── digest/                  # URL/Text intake, modern executive markdown viewer
+│   ├── digest/                  # URL/Text intake, ExtractDecisionModal, markdown viewer
 │   └── layout/                  # Header (JSON Import/Export), Sidebar, ThemeToggle
 ├── lib/
 │   ├── decision-analysis.ts     # Pure math: weights, max/min, gating, sensitivity
@@ -89,6 +90,6 @@ curl http://127.0.0.1:3000/api/health
 ---
 
 ## 6. Current Roadmap Priorities
-- [ ] Connect Digest Engine directly to Decision Lab (auto-extract MCDA criteria from text).
+- [x] Connect Digest Engine directly to Decision Lab (auto-extract MCDA criteria from text).
 - [ ] Multi-source comparative synthesis (3+ articles simultaneously).
 - [ ] Client-side Wasm vector embeddings for offline semantic search.

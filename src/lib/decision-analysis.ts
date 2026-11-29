@@ -77,7 +77,7 @@ export function getDecisionAnalysis(
       maxPossibleScore,
       percentageScore:
         maxPossibleScore > 0 && completedCriteria === session.criteria.length
-          ? Math.round((totalWeightedScore / maxPossibleScore) * 1000) / 10
+          ? Math.round((totalWeightedScore / maxPossibleScore) * 10000) / 100
           : 0,
       completedCriteria,
       gateFailures,
@@ -97,7 +97,7 @@ export function getDecisionAnalysis(
   const runnerUp = eligible[1] ?? null;
   const gapPercentagePoints =
     winner && runnerUp
-      ? winner.percentageScore - runnerUp.percentageScore
+      ? Math.round((winner.percentageScore - runnerUp.percentageScore) * 100) / 100
       : null;
   const scoreGap =
     winner && runnerUp
@@ -126,8 +126,8 @@ export function getDecisionAnalysis(
       criterion,
       weightChange:
         Math.round(
-          (scoreGap / Math.abs(contributionDifference / criterion.weight)) * 10,
-        ) / 10,
+          (scoreGap / Math.abs(contributionDifference / criterion.weight)) * 100,
+        ) / 100,
       direction:
         contributionDifference < 0
           ? ("increase" as const)
